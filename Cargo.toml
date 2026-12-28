@@ -1,0 +1,57 @@
+[package]
+name = "lto"
+version = "0.1.0"
+authors = ["Oleg Vyalkin <mail@example.com>"]
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[[bin]]
+name = "lto"
+harness = false # do not use the built in cargo test harness -> resolve rust-analyzer errors
+
+[dependencies]
+ch32-hal = { git = "https://github.com/ch32-rs/ch32-hal.git" , features = [ #
+    "ch32v303cbt6",
+    "embassy",
+    "time-driver-tim2",
+    "rt",
+    "memory-x",
+    "defmt"
+] }
+embassy-executor = { version = "0.10.0", features = [
+    "platform-spin",
+    "executor-thread"
+] }
+embassy-sync = "0.9.0"
+embassy-time = { version = "0.5.1", features = ["defmt-timestamp-uptime"] }
+qingke-rt = "0.8.4"
+# `unsafe-trust-wch-atomics`: needed when the chosen target advertises the A
+# extension (e.g. riscv32imafc) even though WCH cores do not implement full CAS.
+qingke = { version = "0.8.4", features = ["unsafe-trust-wch-atomics"] }
+embedded-hal = "1.0.0"
+panic-halt = "1.0.0"
+
+defmt                  = "1"
+defmt-rtt = { version = "1.3.1", features = ["disable-blocking-mode"] }
+
+sequential-storage = { version = "8.0.2", features=["defmt"] }
+embassy-embedded-hal = "0.6.0"
+postcard = "1.2.0"
+serde = { version = "1.0.230", default-features = false, features = ["derive", "alloc"] }
+embedded-storage = "0.3.2"
+critical-section = "1.2.0"
+static_cell = { version = "2.1.1", default-features = false }
+
+
+[profile.dev]
+opt-level = 's'
+
+[profile.release]
+strip = false     # symbols are not flashed to the microcontroller, so don't strip them.
+codegen-units = 1 # LLVM can perform better optimizations using a single thread
+debug = 2
+debug-assertions = false
+incremental = false
+lto = 'fat'
+opt-level = 's'
+overflow-checks = false
